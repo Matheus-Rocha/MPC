@@ -28,7 +28,7 @@ function SampleLoader({ sample, onLoad }) {
 
   return (
     <section className="sample-loader" aria-label="Sample">
-      <label className="sample-button">
+      <label className="button sample-button">
         Abrir áudio
         <input type="file" accept="audio/*" onChange={handleFileChange} />
       </label>

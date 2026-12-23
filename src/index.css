@@ -1,3 +1,16 @@
+:root {
+  --desk: #35332f;
+  --body: #d6d3cb;
+  --body-shade: #b5b2a9;
+  --ink: #2b2b2b;
+  --light: #f2f0ea;
+  --accent: #e5484d;
+  --accent-dark: #b3261e;
+  --lcd: #a9b89a;
+  --lcd-ink: #1f3322;
+  --radius: 0.25rem;
+}
+
 *,
 *::before,
 *::after {
@@ -6,8 +19,39 @@
 
 body {
   margin: 0;
-  padding: 2rem;
+  padding: clamp(0.5rem, 3vw, 2rem);
   font-family: system-ui, sans-serif;
-  background: #d6d3cb;
-  color: #2b2b2b;
+  background: var(--desk);
+  color: var(--ink);
+}
+
+input[type='range'] {
+  min-width: 0;
+  accent-color: var(--accent-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+
+.button {
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  box-shadow: 0 0.125rem 0 #000;
+  color: var(--light);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:active {
+  transform: translateY(0.125rem);
+  box-shadow: none;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

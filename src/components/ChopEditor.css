@@ -1,12 +1,15 @@
 .chop-editor {
   display: grid;
   gap: 0.5rem;
-  max-width: 48rem;
-  margin-top: 0.75rem;
 }
 
 .chop-wave {
   position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  /* A shadow instead of a border, so drag positions match the waveform. */
+  margin: 0.375rem;
+  box-shadow: 0 0 0 0.375rem var(--ink);
   cursor: crosshair;
   /* Sideways drags select audio, while vertical drags still scroll the page. */
   touch-action: pan-y;
@@ -16,7 +19,7 @@
 .chop-selection {
   position: absolute;
   inset-block: 0;
-  border-inline: 2px solid #b3261e;
+  border-inline: 2px solid var(--accent-dark);
   background: rgb(229 72 77 / 25%);
   pointer-events: none;
 }
@@ -33,14 +36,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-}
-
-.chop-actions button {
-  padding: 0.5rem 1.25rem;
-  border: 0;
-  border-radius: 0.25rem;
-  background: #2b2b2b;
-  color: #f2f0ea;
-  font: inherit;
-  cursor: pointer;
 }

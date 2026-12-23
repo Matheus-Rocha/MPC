@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import './App.css'
 import { chopChannels } from './audio/chop.js'
 import { getEngine } from './audio/index.js'
 import ChopEditor from './components/ChopEditor.jsx'
@@ -84,15 +85,33 @@ function App() {
   }, [hitPad])
 
   return (
-    <main>
-      <h1>Sequenciador de Beats</h1>
-      <Transport
-        isPlaying={sequencer.isPlaying}
-        bpm={bpm}
-        onPlay={sequencer.play}
-        onStop={stopEverything}
-        onBpmChange={setBpm}
-      />
+    <main className="machine">
+      <h1 className="machine-title">Sequenciador de Beats</h1>
+      <div className="machine-top">
+        <div className="machine-controls">
+          <Transport
+            isPlaying={sequencer.isPlaying}
+            bpm={bpm}
+            onPlay={sequencer.play}
+            onStop={stopEverything}
+            onBpmChange={setBpm}
+          />
+          <SampleLoader sample={sample} onLoad={openSample} />
+          {sample ? (
+            <ChopEditor
+              sample={sample}
+              selection={selection}
+              isAssigning={isAssigning}
+              onSelectionChange={setSelection}
+              onPreview={previewSelection}
+              onToggleAssigning={() => setIsAssigning((current) => !current)}
+            />
+          ) : (
+            <p className="machine-lcd-empty">Abra um áudio para recortar trechos.</p>
+          )}
+        </div>
+        <PadGrid pads={pads} hits={hits} isAssigning={isAssigning} onHit={hitPad} />
+      </div>
       <StepGrid
         pads={padsWithSound}
         pattern={pattern}
@@ -101,18 +120,6 @@ function App() {
           setPattern((current) => toggleStep(current, padId, step))
         }
       />
-      <SampleLoader sample={sample} onLoad={openSample} />
-      {sample && (
-        <ChopEditor
-          sample={sample}
-          selection={selection}
-          isAssigning={isAssigning}
-          onSelectionChange={setSelection}
-          onPreview={previewSelection}
-          onToggleAssigning={() => setIsAssigning((current) => !current)}
-        />
-      )}
-      <PadGrid pads={pads} hits={hits} isAssigning={isAssigning} onHit={hitPad} />
     </main>
   )
 }

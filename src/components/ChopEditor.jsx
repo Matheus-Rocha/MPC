@@ -85,10 +85,10 @@ function ChopEditor({
       </label>
 
       <div className="chop-actions">
-        <button type="button" onClick={onPreview}>
+        <button type="button" className="button" onClick={onPreview}>
           Ouvir trecho
         </button>
-        <button type="button" onClick={onToggleAssigning}>
+        <button type="button" className="button" onClick={onToggleAssigning}>
           {isAssigning ? 'Cancelar' : 'Enviar para um pad'}
         </button>
         <span role="status">{isAssigning && 'Toque no pad que vai receber o trecho.'}</span>

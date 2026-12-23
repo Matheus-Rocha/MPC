@@ -6,10 +6,10 @@ const MAX_BPM = 180
 function Transport({ isPlaying, bpm, onPlay, onStop, onBpmChange }) {
   return (
     <div className="transport">
-      <button type="button" onClick={onPlay} disabled={isPlaying}>
+      <button type="button" className="button" onClick={onPlay} disabled={isPlaying}>
         Play
       </button>
-      <button type="button" onClick={onStop}>
+      <button type="button" className="button" onClick={onStop}>
         Stop
       </button>
       <label className="transport-bpm">

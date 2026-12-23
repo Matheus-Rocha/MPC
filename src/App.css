@@ -1,0 +1,54 @@
+.machine {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: var(--body);
+  box-shadow:
+    inset 0 2px 0 #f2f0ea,
+    0 0.5rem 0 var(--body-shade),
+    0 1.5rem 2.5rem rgb(0 0 0 / 45%);
+}
+
+.machine-title {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--accent-dark);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+}
+
+.machine-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+  gap: 2rem;
+  align-items: start;
+}
+
+.machine-controls {
+  display: grid;
+  gap: 1rem;
+}
+
+.machine-lcd-empty {
+  display: grid;
+  place-items: center;
+  height: 8rem;
+  margin: 0;
+  padding: 1rem;
+  border: 0.375rem solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--lcd);
+  color: var(--lcd-ink);
+  font-family: ui-monospace, Consolas, monospace;
+  text-align: center;
+}
+
+@media (max-width: 52rem) {
+  .machine-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}

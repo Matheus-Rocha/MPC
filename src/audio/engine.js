@@ -19,6 +19,11 @@ export function createEngine(context) {
     buffers.set(id, buffer)
   }
 
+  /** Turns the bytes of an MP3, WAV or similar file into an AudioBuffer. */
+  function decode(fileBytes) {
+    return context.decodeAudioData(fileBytes)
+  }
+
   /** Browsers keep audio suspended until the user interacts with the page. */
   function resume() {
     if (context.state === 'suspended') context.resume()
@@ -57,5 +62,5 @@ export function createEngine(context) {
     }
   }
 
-  return { cancelScheduled, getTime, loadSample, play, resume }
+  return { cancelScheduled, decode, getTime, loadSample, play, resume }
 }

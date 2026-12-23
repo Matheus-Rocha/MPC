@@ -2,6 +2,8 @@
 
 Sampler com sequenciador de beats que roda no navegador, no estilo de uma MPC. Toque os pads, monte um beat de 16 passos e recorte trechos dos seus próprios áudios.
 
+**[Abrir a demo](https://matheus-rocha.github.io/MPC/)**
+
 <!--
 GIF: grave a tela, salve o arquivo em docs/demo.gif e troque este comentário por:
 ![Demonstração do Sequenciador de Beats](docs/demo.gif)

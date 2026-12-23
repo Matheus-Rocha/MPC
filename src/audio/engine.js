@@ -6,6 +6,8 @@ const MASTER_VOLUME = 0.8
  */
 export function createEngine(context) {
   const buffers = new Map()
+  // Start time of every source that has not finished yet.
+  const activeSources = new Map()
 
   const master = context.createGain()
   master.gain.value = MASTER_VOLUME
@@ -17,13 +19,21 @@ export function createEngine(context) {
     buffers.set(id, buffer)
   }
 
+  /** Browsers keep audio suspended until the user interacts with the page. */
+  function resume() {
+    if (context.state === 'suspended') context.resume()
+  }
+
+  function getTime() {
+    return context.currentTime
+  }
+
   /** `when` uses the audio clock, in seconds. The default is right now. */
   function play(id, { when = context.currentTime, volume = 1 } = {}) {
     const buffer = buffers.get(id)
     if (!buffer) return
 
-    // Browsers keep audio suspended until the user interacts with the page.
-    if (context.state === 'suspended') context.resume()
+    resume()
 
     // A source can only play once, so every hit needs a new one.
     const source = context.createBufferSource()
@@ -35,7 +45,17 @@ export function createEngine(context) {
     source.connect(gain)
     gain.connect(master)
     source.start(when)
+
+    activeSources.set(source, when)
+    source.onended = () => activeSources.delete(source)
   }
 
-  return { loadSample, play }
+  /** Cancels sounds booked for later. Sounds already playing ring out. */
+  function cancelScheduled() {
+    for (const [source, when] of activeSources) {
+      if (when > context.currentTime) source.stop()
+    }
+  }
+
+  return { cancelScheduled, getTime, loadSample, play, resume }
 }

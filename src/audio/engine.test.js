@@ -20,7 +20,7 @@ function createFakeContext({ state = 'running' } = {}) {
     },
     createBuffer: () => ({ copyToChannel: vi.fn() }),
     createBufferSource() {
-      const source = { connect: vi.fn(), start: vi.fn() }
+      const source = { connect: vi.fn(), start: vi.fn(), stop: vi.fn() }
       sources.push(source)
       return source
     },
@@ -65,5 +65,14 @@ describe('createEngine', () => {
     const context = createFakeContext({ state: 'suspended' })
     createLoadedEngine(context).play('kick')
     expect(context.resume).toHaveBeenCalled()
+  })
+  it('cancels only the sounds that have not started', () => {
+    const context = createFakeContext()
+    const engine = createLoadedEngine(context)
+    engine.play('kick')
+    engine.play('kick', { when: 5 })
+    engine.cancelScheduled()
+    expect(context.sources[0].stop).not.toHaveBeenCalled()
+    expect(context.sources[1].stop).toHaveBeenCalled()
   })
 })

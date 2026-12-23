@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getEngine } from './audio/index.js'
 import PadGrid from './components/PadGrid.jsx'
+import SampleLoader from './components/SampleLoader.jsx'
 import StepGrid from './components/StepGrid.jsx'
 import Transport from './components/Transport.jsx'
 import { getPadIdFromKeyEvent, PADS } from './pads.js'
@@ -15,6 +16,7 @@ function App() {
   const [hits, setHits] = useState({})
   const [pattern, setPattern] = useState({})
   const [bpm, setBpm] = useState(DEFAULT_BPM)
+  const [sample, setSample] = useState(null)
 
   const lightPad = useCallback((id) => {
     setHits((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }))
@@ -58,6 +60,7 @@ function App() {
           setPattern((current) => toggleStep(current, padId, step))
         }
       />
+      <SampleLoader sample={sample} onLoad={setSample} />
       <PadGrid pads={PADS} hits={hits} onHit={hitPad} />
     </main>
   )

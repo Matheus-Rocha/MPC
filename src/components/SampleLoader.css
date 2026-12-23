@@ -1,0 +1,35 @@
+.sample-loader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 48rem;
+  margin-top: 1rem;
+}
+
+.sample-loader [role='status'] {
+  overflow-wrap: anywhere;
+}
+
+.sample-button {
+  position: relative;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.25rem;
+  background: #2b2b2b;
+  color: #f2f0ea;
+  cursor: pointer;
+}
+
+.sample-button:focus-within {
+  outline: 3px solid #b3261e;
+  outline-offset: 2px;
+}
+
+/* Hides the browser's own file control but keeps it usable by keyboard. */
+.sample-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

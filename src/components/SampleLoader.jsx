@@ -1,11 +1,7 @@
 import { useRef, useState } from 'react'
 import { getEngine } from '../audio/index.js'
+import { formatSeconds } from '../format.js'
 import './SampleLoader.css'
-import Waveform from './Waveform.jsx'
-
-function formatSeconds(seconds) {
-  return `${seconds.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`
-}
 
 function SampleLoader({ sample, onLoad }) {
   const [status, setStatus] = useState('idle')
@@ -20,10 +16,10 @@ function SampleLoader({ sample, onLoad }) {
     latestFile.current = file
     setStatus('loading')
     try {
-      const buffer = await getEngine().decode(await file.arrayBuffer())
+      const audio = await getEngine().decode(await file.arrayBuffer())
       // Skips this result if another file was chosen in the meantime.
       if (latestFile.current !== file) return
-      onLoad({ name: file.name, buffer })
+      onLoad({ name: file.name, ...audio })
       setStatus('idle')
     } catch {
       if (latestFile.current === file) setStatus('error')
@@ -39,11 +35,8 @@ function SampleLoader({ sample, onLoad }) {
       <span role="status">
         {status === 'loading' && 'Carregando…'}
         {status === 'error' && 'Não foi possível abrir este arquivo. Tente um MP3 ou WAV.'}
-        {status === 'idle' && sample && `${sample.name} (${formatSeconds(sample.buffer.duration)})`}
+        {status === 'idle' && sample && `${sample.name} (${formatSeconds(sample.duration)})`}
       </span>
-      {sample && (
-        <Waveform buffer={sample.buffer} label={`Forma de onda de ${sample.name}`} />
-      )}
     </section>
   )
 }

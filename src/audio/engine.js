@@ -25,9 +25,13 @@ export function createEngine(context) {
     buffers.set(id, buffer)
   }
 
-  /** Turns the bytes of an MP3, WAV or similar file into an AudioBuffer. */
-  function decode(fileBytes) {
-    return context.decodeAudioData(fileBytes)
+  /** Turns the bytes of an MP3, WAV or similar file into lists of samples. */
+  async function decode(fileBytes) {
+    const buffer = await context.decodeAudioData(fileBytes)
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) =>
+      buffer.getChannelData(channel),
+    )
+    return { channels, sampleRate: buffer.sampleRate, duration: buffer.duration }
   }
 
   /** Browsers keep audio suspended until the user interacts with the page. */

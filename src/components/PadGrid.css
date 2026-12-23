@@ -26,6 +26,11 @@
   user-select: none;
 }
 
+.pad-grid-assigning .pad {
+  outline: 2px dashed #b3261e;
+  outline-offset: 1px;
+}
+
 .pad:active {
   transform: translateY(0.125rem);
   box-shadow: 0 0.125rem 0 #2b2b2b;

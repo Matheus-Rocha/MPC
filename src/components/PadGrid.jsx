@@ -1,9 +1,9 @@
 import './PadGrid.css'
 
 /** `hits` counts how many times each pad was played, by pad id. */
-function PadGrid({ pads, hits, onHit }) {
+function PadGrid({ pads, hits, isAssigning, onHit }) {
   return (
-    <div className="pad-grid">
+    <div className={isAssigning ? 'pad-grid pad-grid-assigning' : 'pad-grid'}>
       {pads.map((pad) => (
         <button
           key={pad.id}

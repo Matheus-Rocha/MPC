@@ -21,20 +21,17 @@ function drawWaveform(canvas, channels) {
   })
 }
 
-function Waveform({ buffer, label }) {
+function Waveform({ channels, label }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) =>
-      buffer.getChannelData(channel),
-    )
 
     // Runs once right away, and again whenever the canvas changes size.
     const observer = new ResizeObserver(() => drawWaveform(canvas, channels))
     observer.observe(canvas)
     return () => observer.disconnect()
-  }, [buffer])
+  }, [channels])
 
   return <canvas ref={canvasRef} className="waveform" role="img" aria-label={label} />
 }

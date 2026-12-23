@@ -1,7 +1,8 @@
 // Listed as they appear on screen, from the top row to the bottom row.
 const KEY_ROWS = ['1234', 'QWER', 'ASDF', 'ZXCV']
 
-const SOUND_NAMES = {
+/** Sounds that are ready when the page opens, by pad id. */
+export const INITIAL_SOUND_NAMES = {
   'pad-1': 'Bumbo',
   'pad-2': 'Caixa',
   'pad-3': 'Hi-hat',
@@ -12,8 +13,7 @@ export const PADS = KEY_ROWS.flatMap((row, rowIndex) =>
   [...row].map((key, column) => {
     const rowsBelow = KEY_ROWS.length - 1 - rowIndex
     const number = rowsBelow * row.length + column + 1
-    const id = `pad-${number}`
-    return { id, number, key, soundName: SOUND_NAMES[id] ?? null }
+    return { id: `pad-${number}`, number, key }
   }),
 )
 

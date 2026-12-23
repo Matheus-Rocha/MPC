@@ -8,9 +8,9 @@ export function getEngine() {
   if (!engine) {
     const context = new AudioContext()
     engine = createEngine(context)
-    engine.loadSample('kick', createKick(context.sampleRate))
-    engine.loadSample('snare', createSnare(context.sampleRate))
-    engine.loadSample('hihat', createHiHat(context.sampleRate))
+    engine.loadSample('pad-1', createKick(context.sampleRate))
+    engine.loadSample('pad-2', createSnare(context.sampleRate))
+    engine.loadSample('pad-3', createHiHat(context.sampleRate))
   }
   return engine
 }

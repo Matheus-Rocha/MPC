@@ -32,6 +32,12 @@ function App() {
 
   const sequencer = useSequencer({ pattern, bpm, onPadPlayed: lightPad })
 
+  // Also silences long sounds played by hand, when the sequencer is stopped.
+  function stopEverything() {
+    sequencer.stop()
+    getEngine().stopAll()
+  }
+
   useEffect(() => {
     function handleKeyDown(event) {
       const padId = getPadIdFromKeyEvent(event)
@@ -49,7 +55,7 @@ function App() {
         isPlaying={sequencer.isPlaying}
         bpm={bpm}
         onPlay={sequencer.play}
-        onStop={sequencer.stop}
+        onStop={stopEverything}
         onBpmChange={setBpm}
       />
       <StepGrid

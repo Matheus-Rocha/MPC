@@ -43,7 +43,7 @@ export function useSequencer({ pattern, bpm, onPadPlayed }) {
 
     return () => {
       scheduler.stop()
-      engine.cancelScheduled()
+      engine.stopAll()
       visualTimers.forEach(clearTimeout)
       setCurrentStep(null)
     }

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createEngine } from './engine.js'
 
+const KICK_DURATION = 10
+
 // Node has no Web Audio API, so the tests use a minimal stand-in.
 function createFakeContext({ state = 'running' } = {}) {
   const sources = []
@@ -10,15 +12,21 @@ function createFakeContext({ state = 'running' } = {}) {
     gains,
     state,
     currentTime: 2,
-    sampleRate: 44100,
+    sampleRate: 1,
     destination: {},
     resume: vi.fn(),
     createGain() {
-      const gain = { gain: { value: 1 }, connect: vi.fn() }
+      const gain = {
+        gain: { value: 1, setValueAtTime: vi.fn(), linearRampToValueAtTime: vi.fn() },
+        connect: vi.fn(),
+      }
       gains.push(gain)
       return gain
     },
-    createBuffer: () => ({ copyToChannel: vi.fn() }),
+    createBuffer: (_channelCount, length, sampleRate) => ({
+      duration: length / sampleRate,
+      copyToChannel: vi.fn(),
+    }),
     createBufferSource() {
       const source = { connect: vi.fn(), start: vi.fn(), stop: vi.fn() }
       sources.push(source)
@@ -29,7 +37,8 @@ function createFakeContext({ state = 'running' } = {}) {
 
 function createLoadedEngine(context) {
   const engine = createEngine(context)
-  engine.loadSample('kick', new Float32Array(10))
+  engine.loadSample('kick', [new Float32Array(KICK_DURATION)])
+  engine.loadSample('snare', [new Float32Array(KICK_DURATION)])
   return engine
 }
 
@@ -66,13 +75,34 @@ describe('createEngine', () => {
     createLoadedEngine(context).play('kick')
     expect(context.resume).toHaveBeenCalled()
   })
-  it('cancels only the sounds that have not started', () => {
+
+  it('cuts the previous sound of the same pad, but not of other pads', () => {
     const context = createFakeContext()
     const engine = createLoadedEngine(context)
     engine.play('kick')
+    engine.play('snare')
+    engine.play('kick', { when: 4 })
+    expect(context.sources[0].stop.mock.calls[0][0]).toBeCloseTo(4.005)
+    expect(context.sources[1].stop).not.toHaveBeenCalled()
+  })
+
+  it('keeps a booked hit when the same pad is played before it', () => {
+    const context = createFakeContext()
+    const engine = createLoadedEngine(context)
     engine.play('kick', { when: 5 })
-    engine.cancelScheduled()
+    engine.play('kick', { when: 3 })
     expect(context.sources[0].stop).not.toHaveBeenCalled()
-    expect(context.sources[1].stop).toHaveBeenCalled()
+    expect(context.sources[1].stop.mock.calls[0][0]).toBeCloseTo(5.005)
+  })
+
+  it('stops sounds that are playing and sounds booked for later', () => {
+    const context = createFakeContext()
+    const engine = createLoadedEngine(context)
+    engine.play('kick')
+    engine.play('snare', { when: 5 })
+    context.currentTime = 3
+    engine.stopAll()
+    expect(context.sources[0].stop.mock.calls[0][0]).toBeCloseTo(3.005)
+    expect(context.sources[1].stop).toHaveBeenCalledWith()
   })
 })

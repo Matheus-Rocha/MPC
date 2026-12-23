@@ -1,4 +1,5 @@
 const MASTER_VOLUME = 0.8
+const CUT_FADE_SECONDS = 0.005
 
 /**
  * Stores samples and plays them through the given AudioContext.
@@ -6,16 +7,21 @@ const MASTER_VOLUME = 0.8
  */
 export function createEngine(context) {
   const buffers = new Map()
-  // Start time of every source that has not finished yet.
-  const activeSources = new Map()
+  // Sounds that are playing or booked for later.
+  const activeSounds = new Set()
 
   const master = context.createGain()
   master.gain.value = MASTER_VOLUME
   master.connect(context.destination)
 
-  function loadSample(id, samples) {
-    const buffer = context.createBuffer(1, samples.length, context.sampleRate)
-    buffer.copyToChannel(samples, 0)
+  /** `channels` holds one list of samples per channel (two for stereo). */
+  function loadSample(id, channels) {
+    const buffer = context.createBuffer(
+      channels.length,
+      channels[0].length,
+      context.sampleRate,
+    )
+    channels.forEach((samples, channel) => buffer.copyToChannel(samples, channel))
     buffers.set(id, buffer)
   }
 
@@ -33,12 +39,37 @@ export function createEngine(context) {
     return context.currentTime
   }
 
-  /** `when` uses the audio clock, in seconds. The default is right now. */
+  function cutSound(sound, time) {
+    if (time >= sound.end) return
+    sound.end = time
+
+    if (time <= sound.start) {
+      sound.source.stop()
+      return
+    }
+    // A very short fade avoids the click of an abrupt cut.
+    const { gain } = sound.gain
+    gain.setValueAtTime(sound.volume, time)
+    gain.linearRampToValueAtTime(0, time + CUT_FADE_SECONDS)
+    sound.source.stop(time + CUT_FADE_SECONDS)
+  }
+
+  /**
+   * `when` uses the audio clock, in seconds. The default is right now.
+   * Like on an MPC, a new hit cuts the previous sound of the same pad.
+   */
   function play(id, { when = context.currentTime, volume = 1 } = {}) {
     const buffer = buffers.get(id)
     if (!buffer) return
 
     resume()
+
+    let nextStart = Infinity
+    for (const sound of activeSounds) {
+      if (sound.id !== id) continue
+      if (sound.start <= when) cutSound(sound, when)
+      else nextStart = Math.min(nextStart, sound.start)
+    }
 
     // A source can only play once, so every hit needs a new one.
     const source = context.createBufferSource()
@@ -51,16 +82,18 @@ export function createEngine(context) {
     gain.connect(master)
     source.start(when)
 
-    activeSources.set(source, when)
-    source.onended = () => activeSources.delete(source)
+    const sound = { id, source, gain, volume, start: when, end: when + buffer.duration }
+    activeSounds.add(sound)
+    source.onended = () => activeSounds.delete(sound)
+
+    // The sequencer may have already booked the next hit of this pad.
+    cutSound(sound, nextStart)
   }
 
-  /** Cancels sounds booked for later. Sounds already playing ring out. */
-  function cancelScheduled() {
-    for (const [source, when] of activeSources) {
-      if (when > context.currentTime) source.stop()
-    }
+  /** Silences what is playing and cancels what is booked for later. */
+  function stopAll() {
+    for (const sound of activeSounds) cutSound(sound, context.currentTime)
   }
 
-  return { cancelScheduled, decode, getTime, loadSample, play, resume }
+  return { decode, getTime, loadSample, play, resume, stopAll }
 }

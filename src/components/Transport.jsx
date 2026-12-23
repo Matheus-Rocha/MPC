@@ -9,7 +9,7 @@ function Transport({ isPlaying, bpm, onPlay, onStop, onBpmChange }) {
       <button type="button" onClick={onPlay} disabled={isPlaying}>
         Play
       </button>
-      <button type="button" onClick={onStop} disabled={!isPlaying}>
+      <button type="button" onClick={onStop}>
         Stop
       </button>
       <label className="transport-bpm">
